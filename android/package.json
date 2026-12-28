@@ -1,0 +1,13 @@
+{
+  "name": "gotogetherrides-android",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  },
+  "scripts": {
+    "sync": "node sync.js && cap sync android"
+  }
+}

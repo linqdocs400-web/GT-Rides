@@ -1,0 +1,10 @@
+{
+  "appId": "in.co.gotogetherrides.test",
+  "appName": "GoTogetherRides",
+  "webDir": "www",
+  "backgroundColor": "#1C5CF0",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "disable",
+    "webContentsDebuggingEnabled": false
+  }
+}

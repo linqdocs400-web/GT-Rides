@@ -1,0 +1,10 @@
+{
+  "name": "gotogetherrides",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/engine.test.js",
+    "website": "npx serve website -l 8080",
+    "app": "npx serve app -l 8081"
+  }
+}
