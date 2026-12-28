@@ -2,14 +2,14 @@
 
 Daily car and bike pooling for Hyderabad. People going the same way at the same time share the ride and split the running cost.
 
-This repo has the new website and a working prototype of the app.
+This repo has the website, a browser-based app prototype, and a native React Native app.
 
 | | Live link |
 |---|---|
 | Website | https://gotogetherrides-web.vercel.app |
-| App (open on a phone) | https://gotogetherrides-app.vercel.app |
+| Browser app (open on a phone) | https://gotogetherrides-app.vercel.app |
 
-To sign in to the app, use any 10 digit number starting with 6 to 9, and the code `1234`. No real message is sent.
+For either app prototype, use any 10 digit number starting with 6 to 9 and the code `1234`. No real message is sent.
 
 ![Website](docs/website.jpg)
 
@@ -58,8 +58,9 @@ This is a prototype. Sign in codes, ID checks, payments, calls, SOS alerts and t
 | Folder | What is inside |
 |---|---|
 | `website` | The website |
-| `app` | The app, runs in any phone browser |
+| `app` | The browser app, runs in any phone browser |
 | `android` | Wrapper that turns the app into an Android APK |
+| `native` | Expo React Native app for iOS and Android |
 | `tests` | Tests for matching, price and booking rules |
 
 `engine.js` holds all the ride rules with no screen code, so it can move to a backend as it is.
@@ -73,6 +74,17 @@ npm run website    # http://localhost:8080
 npm run app        # http://localhost:8081
 npm test
 ```
+
+## Run the React Native app
+
+Needs Node.js 22 or newer and [Expo Go](https://expo.dev/go) on a phone.
+
+```
+cd native
+npm start
+```
+
+Scan the QR code from Expo Go. With Android Studio or Xcode installed, use `npm run android` or `npm run ios` instead. The app uses the existing ride engine and Hyderabad route fixtures. Profiles, ride requests and offers are demo data stored locally; there is no live ride service.
 
 ## Build the Android app
 
