@@ -5,9 +5,9 @@ import RoutePicker from '../../components/RoutePicker';
 import {
   Button,
   Card,
+  MapPage,
   MotionPressable,
   Pill,
-  Screen,
   SectionTitle,
   StorageNotice,
   colors,
@@ -22,6 +22,8 @@ const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 export default function HomeScreen() {
   const { commute, setCommute, profile, searchRides, storageError } = useApp();
   const route = getRoute(commute.from, commute.to);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   function findRide() {
     searchRides();
@@ -35,11 +37,13 @@ export default function HomeScreen() {
   }
 
   return (
-    <Screen>
-      <StorageNotice message={storageError} />
-      <View style={styles.hero}>
-        <View style={styles.heroTop}>
-          <Text style={styles.heroEyebrow}>GO TOGETHER · HYDERABAD</Text>
+    <MapPage
+      header={
+        <View style={styles.mapHeader}>
+          <View style={styles.greetingCopy}>
+            <Text style={styles.heroEyebrow}>GO TOGETHER · HYDERABAD</Text>
+            <Text style={styles.heroTitle}>{greeting}, {profile.name || 'Guest'}</Text>
+          </View>
           <MotionPressable
             accessibilityRole="button"
             accessibilityLabel="Open profile"
@@ -49,11 +53,10 @@ export default function HomeScreen() {
             <Text style={styles.avatarText}>{profile.name?.[0]?.toUpperCase() || 'G'}</Text>
           </MotionPressable>
         </View>
-        <Text style={styles.heroTitle}>Share the road you already take.</Text>
-        <Text style={styles.heroBody}>
-          Find a Ride Twin heading your way and split the running cost.
-        </Text>
-      </View>
+      }
+      sheetMaxHeight={0.78}
+    >
+      <StorageNotice message={storageError} />
 
       <Card style={styles.modeCard}>
         <SectionTitle title="Your commute" detail="Choose the road and when you leave." />
@@ -153,19 +156,31 @@ export default function HomeScreen() {
       <Text style={styles.disclaimer}>
         Prototype · sample riders and illustrative prices · no real bookings
       </Text>
-    </Screen>
+    </MapPage>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    backgroundColor: colors.ink,
-    borderRadius: 24,
+  mapHeader: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderColor: colors.line,
+    borderRadius: 18,
+    borderWidth: 1,
+    elevation: 5,
+    flexDirection: 'row',
     gap: 12,
-    padding: 22,
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    shadowColor: colors.ink,
+    shadowOffset: { height: 2, width: 0 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
   },
-  heroTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  heroEyebrow: { color: '#AFC7FF', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  greetingCopy: { flex: 1, gap: 3 },
+  heroEyebrow: { color: colors.blue, fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
+  heroTitle: { color: colors.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
   avatar: {
     alignItems: 'center',
     backgroundColor: '#263B61',
@@ -175,8 +190,6 @@ const styles = StyleSheet.create({
     width: 40,
   },
   avatarText: { color: colors.white, fontSize: 16, fontWeight: '800' },
-  heroTitle: { color: colors.white, fontSize: 29, fontWeight: '800', letterSpacing: -0.8, lineHeight: 35 },
-  heroBody: { color: '#D7E2F7', fontSize: 15, lineHeight: 22, maxWidth: 300 },
   modeCard: { paddingBottom: 16 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between' },

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
 import AppText from '../components/AppText';
-import { EntranceView, MotionPressable, PageHeader, Pill, Screen, StorageNotice, colors, textStyles } from '../components/ui';
+import { EntranceView, MapPage, MotionPressable, PageHeader, Pill, StorageNotice, colors, textStyles } from '../components/ui';
 import { useApp } from '../context/AppContext';
 import { LinQ, placesById } from '../data/rideData';
 
@@ -11,7 +11,7 @@ const filters = ['All', 'Car', 'Bike', 'Women only'];
 
 function RideCard({ ride, onPress, index }) {
   return (
-    <EntranceView delayMs={index * 55}>
+    <EntranceView delayMs={index * 50}>
       <MotionPressable accessibilityRole="button" onPress={onPress} style={styles.rideCard}>
         <View style={styles.rideTop}>
           <View style={styles.driverAvatar}>
@@ -50,9 +50,11 @@ export default function MatchesScreen() {
   );
 
   return (
-    <Screen>
+    <MapPage
+      header={<PageHeader title="Your Ride Twins" subtitle="SAMPLE MATCHES" onBack={() => router.back()} />}
+      sheetMaxHeight={0.72}
+    >
       <StorageNotice message={storageError} />
-      <PageHeader title="Your Ride Twins" subtitle="SAMPLE MATCHES" onBack={() => router.back()} />
       <View style={styles.routeSummary}>
         <AppText style={styles.routeText}>
           {placesById[commute.from]?.name} <AppText style={styles.arrow}>→</AppText>{' '}
@@ -98,7 +100,7 @@ export default function MatchesScreen() {
           </MotionPressable>
         </View>
       )}
-    </Screen>
+    </MapPage>
   );
 }
 

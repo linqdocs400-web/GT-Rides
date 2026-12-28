@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import AppText from './AppText';
 import { MotionPreferenceContext } from '../context/MotionPreferenceContext';
@@ -115,6 +115,59 @@ export function Screen({ children, contentStyle }) {
   );
 }
 
+export function MapPage({ children, contentStyle, header, sheetMaxHeight = 0.78 }) {
+  const reduceMotion = useContext(MotionPreferenceContext);
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const sheetHeight = height * sheetMaxHeight;
+  const [sheetOffset] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    sheetOffset.stopAnimation();
+    if (reduceMotion) {
+      sheetOffset.setValue(0);
+      return undefined;
+    }
+
+    sheetOffset.setValue(sheetHeight * 0.72);
+    const animation = Animated.timing(sheetOffset, {
+      toValue: 0,
+      duration: 340,
+      easing: pressEasing,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [reduceMotion, sheetHeight, sheetOffset]);
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.safe, styles.mapSafe]}>
+      <StatusBar style="dark" />
+      <View style={styles.mapPage}>
+        {header ? <View style={styles.mapHeader}>{header}</View> : null}
+        <View pointerEvents="none" style={styles.mapSpacer} />
+        <Animated.View style={[styles.mapSheet, { height: sheetHeight }, { transform: [{ translateY: sheetOffset }] }]}>
+          <View style={styles.sheetGrabberWrap}>
+            <View style={styles.sheetGrabber} />
+          </View>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            style={styles.mapSheetScroll}
+            contentContainerStyle={[
+              styles.mapSheetContent,
+              { paddingBottom: insets.bottom + 18 },
+              contentStyle,
+            ]}
+          >
+            {children}
+          </ScrollView>
+        </Animated.View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
 export function Card({ children, delayMs = 0, style }) {
   return (
     <EntranceView delayMs={delayMs} style={[styles.card, style]}>
@@ -210,6 +263,25 @@ export const textStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30, gap: 18 },
+  mapSafe: { backgroundColor: 'transparent' },
+  mapPage: { flex: 1, justifyContent: 'flex-end' },
+  mapHeader: { paddingHorizontal: 16, paddingTop: 4 },
+  mapSpacer: { flex: 1 },
+  mapSheet: {
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    elevation: 12,
+    overflow: 'hidden',
+    shadowColor: colors.ink,
+    shadowOffset: { height: -3, width: 0 },
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+  },
+  sheetGrabberWrap: { alignItems: 'center', height: 28, justifyContent: 'center' },
+  sheetGrabber: { backgroundColor: '#D8DEE8', borderRadius: 3, height: 5, width: 38 },
+  mapSheetScroll: { flex: 1 },
+  mapSheetContent: { gap: 14, paddingHorizontal: 20, paddingTop: 4 },
   card: {
     backgroundColor: colors.white,
     borderColor: colors.line,

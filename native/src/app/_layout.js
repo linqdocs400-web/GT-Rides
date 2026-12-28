@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, AccessibilityInfo, View } from 'react-native';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from '../context/AppContext';
 import { MotionPreferenceContext } from '../context/MotionPreferenceContext';
+import RouteMap from '../components/RouteMap';
 import { colors } from '../components/ui';
 
 function AppRoutes() {
-  const { hydrated } = useApp();
+  const { commute, hydrated } = useApp();
+  const pathname = usePathname();
+  const mapVisible =
+    pathname === '/' || pathname === '/matches' || pathname.startsWith('/ride/');
+  const sheetMaxHeight = pathname === '/matches' ? 0.72 : 0.78;
   const [fontsLoaded, fontError] = useFonts({
     InterTight_400Regular: require('../../assets/fonts/InterTight_400Regular.ttf'),
     InterTight_500Medium: require('../../assets/fonts/InterTight_500Medium.ttf'),
@@ -50,17 +55,25 @@ function AppRoutes() {
 
   return (
     <MotionPreferenceContext.Provider value={reduceMotion}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="matches" />
-        <Stack.Screen name="place-picker" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="ride/[id]" />
-      </Stack>
+      <View style={styles.appStage}>
+        <RouteMap
+          enabled={mapVisible}
+          from={commute.from}
+          sheetMaxHeight={sheetMaxHeight}
+          to={commute.to}
+        />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: 'transparent' },
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="matches" />
+          <Stack.Screen name="place-picker" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="ride/[id]" />
+        </Stack>
+      </View>
     </MotionPreferenceContext.Provider>
   );
 }
@@ -74,3 +87,7 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+const styles = {
+  appStage: { backgroundColor: colors.background, flex: 1 },
+};

@@ -98,6 +98,14 @@ function getRoute(from, to) {
   };
 }
 
+function routeCoordinatesAtProgress(route, progress) {
+  if (!route || !Number.isFinite(progress) || progress <= 0) {
+    return route ? [route.coords[0]] : [];
+  }
+  if (progress >= 1) return route.coords;
+  return LinQ.slice(route.line, 0, route.line.len * progress);
+}
+
 function sharedFare(distanceKm, ratePaise, people) {
   const riders = Array.from({ length: Math.max(1, people - 1) }, (_, index) => ({
     id: index === 0 ? 'you' : `rider-${index}`,
@@ -168,6 +176,7 @@ module.exports = {
   placesById,
   demoDrivers,
   getRoute,
+  routeCoordinatesAtProgress,
   sharedFare,
   findMatches,
   cancelPendingBooking,

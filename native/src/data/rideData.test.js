@@ -1,6 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { LinQ, cancelPendingBooking, findMatches, getRoute, sharedFare } = require('./rideData');
+const {
+  LinQ,
+  cancelPendingBooking,
+  findMatches,
+  getRoute,
+  routeCoordinatesAtProgress,
+  sharedFare,
+} = require('./rideData');
 
 test('route lookup respects direction and uses the shared route fixture', () => {
   const outbound = getRoute('kphb', 'hitec');
@@ -10,6 +17,20 @@ test('route lookup respects direction and uses the shared route fixture', () => 
   assert.equal(outbound.distanceKm, inbound.distanceKm);
   assert.deepEqual(outbound.coords[0], inbound.coords.at(-1));
   assert.equal(getRoute('kphb', 'kphb'), null);
+});
+
+test('route progress draws from pickup to the complete fixture route', () => {
+  const route = getRoute('kphb', 'hitec');
+  const start = routeCoordinatesAtProgress(route, 0);
+  const halfway = routeCoordinatesAtProgress(route, 0.5);
+
+  assert.deepEqual(start, [route.coords[0]]);
+  assert.deepEqual(halfway[0], route.coords[0]);
+  assert.ok(halfway.length > 1);
+  assert.notDeepEqual(halfway.at(-1), route.coords.at(-1));
+  assert.deepEqual(routeCoordinatesAtProgress(route, 1), route.coords);
+  assert.deepEqual(routeCoordinatesAtProgress(route, 2), route.coords);
+  assert.deepEqual(routeCoordinatesAtProgress(null, 0.5), []);
 });
 
 test('matching uses the ride engine and filters vehicle and women-only preferences', () => {

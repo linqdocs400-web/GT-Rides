@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button, Card, PageHeader, Screen, StorageNotice, colors, textStyles } from '../../components/ui';
+import { Button, Card, MapPage, PageHeader, StorageNotice, colors, textStyles } from '../../components/ui';
 import Text from '../../components/AppText';
 import { useApp } from '../../context/AppContext';
 import { LinQ, placesById } from '../../data/rideData';
@@ -14,13 +14,15 @@ export default function RideDetailScreen() {
 
   if (!ride) {
     return (
-      <Screen>
-        <PageHeader title="Ride details" onBack={() => router.back()} />
+      <MapPage
+        header={<PageHeader title="Ride details" onBack={() => router.back()} />}
+        sheetMaxHeight={0.78}
+      >
         <Card>
           <Text style={textStyles.heading}>This sample match is no longer available.</Text>
           <Button label="Back to matches" onPress={() => router.replace('/matches')} />
         </Card>
-      </Screen>
+      </MapPage>
     );
   }
 
@@ -39,9 +41,11 @@ export default function RideDetailScreen() {
   const parts = Object.entries(ride.match.parts);
 
   return (
-    <Screen>
+    <MapPage
+      header={<PageHeader title="Ride details" subtitle="SAMPLE RIDE" onBack={() => router.back()} />}
+      sheetMaxHeight={0.78}
+    >
       <StorageNotice message={storageError} />
-      <PageHeader title="Ride details" subtitle="SAMPLE RIDE" onBack={() => router.back()} />
       <Card style={styles.driverCard}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{ride.name[0]}</Text>
@@ -104,7 +108,7 @@ export default function RideDetailScreen() {
       <Text style={styles.disclaimer}>
         Demo only · this request stays on your device and is not sent to a driver.
       </Text>
-    </Screen>
+    </MapPage>
   );
 }
 
