@@ -1,7 +1,92 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import AppText from './AppText';
+import { MotionPreferenceContext } from '../context/MotionPreferenceContext';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const pressEasing = Easing.bezier(0.22, 0.9, 0.24, 1);
+
+export function MotionPressable({ children, disabled, onPressIn, onPressOut, style, ...props }) {
+  const reduceMotion = useContext(MotionPreferenceContext);
+  const scale = useRef(new Animated.Value(1)).current;
+
+  function animateScale(toValue) {
+    scale.stopAnimation();
+    if (reduceMotion || disabled) {
+      scale.setValue(1);
+      return;
+    }
+    Animated.timing(scale, {
+      toValue,
+      duration: 140,
+      easing: pressEasing,
+      useNativeDriver: true,
+    }).start();
+  }
+
+  return (
+    <AnimatedPressable
+      {...props}
+      disabled={disabled}
+      onPressIn={(event) => {
+        animateScale(0.975);
+        onPressIn?.(event);
+      }}
+      onPressOut={(event) => {
+        animateScale(1);
+        onPressOut?.(event);
+      }}
+      style={(state) => [
+        typeof style === 'function' ? style(state) : style,
+        { transform: [{ scale }] },
+      ]}
+    >
+      {children}
+    </AnimatedPressable>
+  );
+}
+
+export function EntranceView({ children, delayMs = 0, style }) {
+  const reduceMotion = useContext(MotionPreferenceContext);
+  const [opacity] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
+  const [translateY] = useState(() => new Animated.Value(reduceMotion ? 0 : 8));
+
+  useEffect(() => {
+    if (reduceMotion) {
+      opacity.setValue(1);
+      translateY.setValue(0);
+      return undefined;
+    }
+
+    const animation = Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 280,
+        delay: delayMs,
+        easing: pressEasing,
+        useNativeDriver: true,
+      }),
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 280,
+        delay: delayMs,
+        easing: pressEasing,
+        useNativeDriver: true,
+      }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [delayMs, opacity, reduceMotion, translateY]);
+
+  return (
+    <Animated.View style={[style, { opacity, transform: [{ translateY }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
 
 export const colors = {
   ink: '#0C1A33',
@@ -30,46 +115,48 @@ export function Screen({ children, contentStyle }) {
   );
 }
 
-export function Card({ children, style }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+export function Card({ children, delayMs = 0, style }) {
+  return (
+    <EntranceView delayMs={delayMs} style={[styles.card, style]}>
+      {children}
+    </EntranceView>
+  );
 }
 
 export function Button({ label, onPress, secondary = false, disabled = false, style }) {
   return (
-    <Pressable
+    <MotionPressable
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.button,
         secondary && styles.buttonSecondary,
         disabled && styles.buttonDisabled,
-        pressed && !disabled && styles.buttonPressed,
         style,
       ]}
     >
-      <Text style={[styles.buttonText, secondary && styles.buttonSecondaryText]}>{label}</Text>
-    </Pressable>
+      <AppText style={[styles.buttonText, secondary && styles.buttonSecondaryText]}>{label}</AppText>
+    </MotionPressable>
   );
 }
 
 export function Pill({ label, selected, onPress, disabled = false }) {
   return (
-    <Pressable
+    <MotionPressable
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.pill,
         selected && styles.pillSelected,
         disabled && styles.pillDisabled,
-        pressed && !disabled && styles.buttonPressed,
       ]}
     >
-      <Text style={[styles.pillText, selected && styles.pillTextSelected]}>{label}</Text>
-    </Pressable>
+      <AppText style={[styles.pillText, selected && styles.pillTextSelected]}>{label}</AppText>
+    </MotionPressable>
   );
 }
 
@@ -77,19 +164,19 @@ export function PageHeader({ title, subtitle, onBack }) {
   return (
     <View style={styles.pageHeader}>
       {onBack ? (
-        <Pressable
+        <MotionPressable
           accessibilityRole="button"
           accessibilityLabel="Go back"
           onPress={onBack}
           hitSlop={10}
           style={styles.backButton}
         >
-          <Text style={styles.backGlyph}>‹</Text>
-        </Pressable>
+          <Feather color={colors.ink} name="arrow-left" size={20} />
+        </MotionPressable>
       ) : null}
       <View style={styles.pageHeaderCopy}>
-        {subtitle ? <Text style={styles.eyebrow}>{subtitle}</Text> : null}
-        <Text style={styles.pageTitle}>{title}</Text>
+        {subtitle ? <AppText style={styles.eyebrow}>{subtitle}</AppText> : null}
+        <AppText style={styles.pageTitle}>{title}</AppText>
       </View>
     </View>
   );
@@ -98,8 +185,8 @@ export function PageHeader({ title, subtitle, onBack }) {
 export function SectionTitle({ title, detail }) {
   return (
     <View style={styles.sectionTitle}>
-      <Text style={styles.sectionHeading}>{title}</Text>
-      {detail ? <Text style={styles.sectionDetail}>{detail}</Text> : null}
+      <AppText style={styles.sectionHeading}>{title}</AppText>
+      {detail ? <AppText style={styles.sectionDetail}>{detail}</AppText> : null}
     </View>
   );
 }
@@ -108,7 +195,7 @@ export function StorageNotice({ message }) {
   if (!message) return null;
   return (
     <View style={styles.notice}>
-      <Text style={styles.noticeText}>{message}</Text>
+      <AppText style={styles.noticeText}>{message}</AppText>
     </View>
   );
 }
@@ -141,7 +228,6 @@ const styles = StyleSheet.create({
   },
   buttonSecondary: { backgroundColor: colors.white, borderColor: colors.line, borderWidth: 1 },
   buttonDisabled: { opacity: 0.45 },
-  buttonPressed: { opacity: 0.78 },
   buttonText: { color: colors.white, fontSize: 16, fontWeight: '700' },
   buttonSecondaryText: { color: colors.ink },
   pill: {
@@ -172,7 +258,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 44,
   },
-  backGlyph: { color: colors.ink, fontSize: 32, lineHeight: 34, marginTop: -4 },
   sectionTitle: { gap: 4 },
   sectionHeading: { color: colors.ink, fontSize: 16, fontWeight: '700' },
   sectionDetail: { color: colors.muted, fontSize: 13, lineHeight: 19 },

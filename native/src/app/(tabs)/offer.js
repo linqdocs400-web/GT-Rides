@@ -1,8 +1,9 @@
 import React from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import RoutePicker from '../../components/RoutePicker';
-import { Button, Card, Pill, Screen, SectionTitle, StorageNotice, colors, textStyles } from '../../components/ui';
+import { Button, Card, MotionPressable, Pill, Screen, SectionTitle, StorageNotice, colors, textStyles } from '../../components/ui';
+import Text from '../../components/AppText';
 import { useApp } from '../../context/AppContext';
 import { LinQ, getRoute, sharedFare } from '../../data/rideData';
 
@@ -147,7 +148,7 @@ export default function OfferScreen() {
           style={styles.note}
           value={offerDraft.note || ''}
         />
-        <Pressable
+        <MotionPressable
           accessibilityRole="switch"
           accessibilityState={{ checked: offerDraft.womenOnly, disabled: profile.gender !== 'Woman' }}
           disabled={profile.gender !== 'Woman'}
@@ -165,7 +166,7 @@ export default function OfferScreen() {
           <View style={[styles.switch, offerDraft.womenOnly && styles.switchOn]}>
             <View style={[styles.knob, offerDraft.womenOnly && styles.knobOn]} />
           </View>
-        </Pressable>
+        </MotionPressable>
       </Card>
 
       <Card style={styles.fareCard}>
@@ -196,6 +197,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: colors.ink,
     fontSize: 15,
+    fontFamily: 'InterTight_400Regular',
     minHeight: 48,
     paddingHorizontal: 13,
   },

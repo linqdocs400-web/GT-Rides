@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Card, Screen, SectionTitle, StorageNotice, colors, textStyles } from '../../components/ui';
+import { Button, Card, MotionPressable, Screen, SectionTitle, StorageNotice, colors, textStyles } from '../../components/ui';
+import Text from '../../components/AppText';
 import { useApp } from '../../context/AppContext';
 import { LinQ, placesById } from '../../data/rideData';
 
@@ -20,8 +21,8 @@ export default function RidesScreen() {
       <SectionTitle title="Seat requests" detail="Requests are simulated in this prototype." />
       {bookings.length ? (
         <View style={styles.list}>
-          {bookings.map((booking) => (
-            <Card key={booking.id} style={styles.rideCard}>
+          {bookings.map((booking, index) => (
+            <Card key={booking.id} delayMs={index * 55} style={styles.rideCard}>
               <View style={styles.cardTop}>
                 <View style={styles.avatar}>
                   <Text style={styles.avatarText}>{booking.driver[0]}</Text>
@@ -41,13 +42,13 @@ export default function RidesScreen() {
                 <Text style={styles.fare}>{LinQ.rupees(booking.farePaise)}</Text>
               </View>
               {booking.status !== 'Cancelled' ? (
-                <Pressable
+                <MotionPressable
                   accessibilityRole="button"
                   onPress={() => cancelBooking(booking.id)}
                   style={styles.textButton}
                 >
                   <Text style={styles.cancelText}>Cancel request</Text>
-                </Pressable>
+                </MotionPressable>
               ) : null}
             </Card>
           ))}
@@ -63,8 +64,8 @@ export default function RidesScreen() {
       <SectionTitle title="Ride offers" detail="Your sample listings stay on this phone." />
       {offers.length ? (
         <View style={styles.list}>
-          {offers.map((offer) => (
-            <Card key={offer.id} style={styles.offerCard}>
+          {offers.map((offer, index) => (
+            <Card key={offer.id} delayMs={index * 55} style={styles.offerCard}>
               <View style={styles.cardCopy}>
                 <Text style={styles.cardTitle}>
                   {placesById[offer.from]?.name} to {placesById[offer.to]?.name}
@@ -77,13 +78,13 @@ export default function RidesScreen() {
               <View style={styles.cardFooter}>
                 <Text style={styles.meta}>Est. {LinQ.rupees(offer.farePaise)} per rider</Text>
                 {offer.status === 'Posted' ? (
-                  <Pressable
+                  <MotionPressable
                     accessibilityRole="button"
                     onPress={() => cancelOffer(offer.id)}
                     style={styles.textButton}
                   >
                     <Text style={styles.cancelText}>Pause</Text>
-                  </Pressable>
+                  </MotionPressable>
                 ) : null}
               </View>
             </Card>

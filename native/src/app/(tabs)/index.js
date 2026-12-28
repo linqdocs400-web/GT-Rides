@@ -1,16 +1,18 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import RoutePicker from '../../components/RoutePicker';
 import {
   Button,
   Card,
+  MotionPressable,
   Pill,
   Screen,
   SectionTitle,
   StorageNotice,
   colors,
 } from '../../components/ui';
+import Text from '../../components/AppText';
 import { useApp } from '../../context/AppContext';
 import { LinQ, getRoute, sharedFare } from '../../data/rideData';
 
@@ -38,14 +40,14 @@ export default function HomeScreen() {
       <View style={styles.hero}>
         <View style={styles.heroTop}>
           <Text style={styles.heroEyebrow}>GO TOGETHER · HYDERABAD</Text>
-          <Pressable
+          <MotionPressable
             accessibilityRole="button"
             accessibilityLabel="Open profile"
             onPress={() => router.push('/(tabs)/profile')}
             style={styles.avatar}
           >
             <Text style={styles.avatarText}>{profile.name?.[0]?.toUpperCase() || 'G'}</Text>
-          </Pressable>
+          </MotionPressable>
         </View>
         <Text style={styles.heroTitle}>Share the road you already take.</Text>
         <Text style={styles.heroBody}>
@@ -123,7 +125,7 @@ export default function HomeScreen() {
             />
           ))}
         </View>
-        <Pressable
+        <MotionPressable
           accessibilityRole="switch"
           accessibilityState={{ checked: commute.womenOnly }}
           onPress={() => setCommute({ womenOnly: !commute.womenOnly })}
@@ -136,7 +138,7 @@ export default function HomeScreen() {
           <View style={[styles.switch, commute.womenOnly && styles.switchOn]}>
             <View style={[styles.switchKnob, commute.womenOnly && styles.switchKnobOn]} />
           </View>
-        </Pressable>
+        </MotionPressable>
       </Card>
 
       <View style={styles.searchBlock}>

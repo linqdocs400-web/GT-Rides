@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Card, Pill, Screen, StorageNotice, colors, textStyles } from '../../components/ui';
+import { Button, Card, MotionPressable, Pill, Screen, StorageNotice, colors, textStyles } from '../../components/ui';
+import Text from '../../components/AppText';
 import { useApp } from '../../context/AppContext';
 
 const genders = ['Woman', 'Man', 'Other'];
@@ -181,13 +182,13 @@ export default function ProfileScreen() {
         </Text>
       </Card>
       {pendingAction ? (
-        <Pressable
+        <MotionPressable
           accessibilityRole="button"
           onPress={() => setPendingAction(null)}
           style={styles.textButton}
         >
           <Text style={styles.cancelText}>Cancel the pending action</Text>
-        </Pressable>
+        </MotionPressable>
       ) : null}
     </Screen>
   );
@@ -222,6 +223,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: colors.ink,
     fontSize: 15,
+    fontFamily: 'InterTight_400Regular',
     minHeight: 50,
     paddingHorizontal: 14,
   },

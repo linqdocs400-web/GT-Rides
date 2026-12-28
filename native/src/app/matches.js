@@ -1,33 +1,37 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { PageHeader, Pill, Screen, StorageNotice, colors, textStyles } from '../components/ui';
+import Feather from '@expo/vector-icons/Feather';
+import AppText from '../components/AppText';
+import { EntranceView, MotionPressable, PageHeader, Pill, Screen, StorageNotice, colors, textStyles } from '../components/ui';
 import { useApp } from '../context/AppContext';
 import { LinQ, placesById } from '../data/rideData';
 
 const filters = ['All', 'Car', 'Bike', 'Women only'];
 
-function RideCard({ ride, onPress }) {
+function RideCard({ ride, onPress, index }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.rideCard}>
-      <View style={styles.rideTop}>
-        <View style={styles.driverAvatar}>
-          <Text style={styles.driverInitial}>{ride.name[0]}</Text>
+    <EntranceView delayMs={index * 55}>
+      <MotionPressable accessibilityRole="button" onPress={onPress} style={styles.rideCard}>
+        <View style={styles.rideTop}>
+          <View style={styles.driverAvatar}>
+            <AppText style={styles.driverInitial}>{ride.name[0]}</AppText>
+          </View>
+          <View style={styles.driverCopy}>
+            <AppText style={styles.driverName}>{ride.name}</AppText>
+            <AppText style={styles.rideMeta}>{LinQ.clock(ride.time)} · {ride.vehicle.label}</AppText>
+          </View>
+          <AppText style={styles.fare}>{LinQ.rupees(ride.farePaise)}</AppText>
         </View>
-        <View style={styles.driverCopy}>
-          <Text style={styles.driverName}>{ride.name}</Text>
-          <Text style={styles.rideMeta}>{LinQ.clock(ride.time)} · {ride.vehicle.label}</Text>
+        <View style={styles.rideBottom}>
+          <AppText style={styles.matchScore}>{ride.match.score}% match</AppText>
+          <AppText style={styles.rideMeta}>
+            {ride.people} in the ride · {ride.seatsLeft} {ride.seatsLeft === 1 ? 'seat' : 'seats'} free
+          </AppText>
         </View>
-        <Text style={styles.fare}>{LinQ.rupees(ride.farePaise)}</Text>
-      </View>
-      <View style={styles.rideBottom}>
-        <Text style={styles.matchScore}>{ride.match.score}% match</Text>
-        <Text style={styles.rideMeta}>
-          {ride.people} in the ride · {ride.seatsLeft} {ride.seatsLeft === 1 ? 'seat' : 'seats'} free
-        </Text>
-      </View>
-      {ride.womenOnly ? <Text style={styles.womenBadge}>Women only</Text> : null}
-    </Pressable>
+        {ride.womenOnly ? <AppText style={styles.womenBadge}>Women only</AppText> : null}
+      </MotionPressable>
+    </EntranceView>
   );
 }
 
@@ -50,28 +54,29 @@ export default function MatchesScreen() {
       <StorageNotice message={storageError} />
       <PageHeader title="Your Ride Twins" subtitle="SAMPLE MATCHES" onBack={() => router.back()} />
       <View style={styles.routeSummary}>
-        <Text style={styles.routeText}>
-          {placesById[commute.from]?.name} <Text style={styles.arrow}>→</Text>{' '}
+        <AppText style={styles.routeText}>
+          {placesById[commute.from]?.name} <AppText style={styles.arrow}>→</AppText>{' '}
           {placesById[commute.to]?.name}
-        </Text>
-        <Text style={styles.routeMeta}>
+        </AppText>
+        <AppText style={styles.routeMeta}>
           {LinQ.clock(commute.time)} · {commute.mode === 'Daily commute' ? 'Repeats weekly' : 'One-time'}
-        </Text>
+        </AppText>
       </View>
       <View style={styles.filterRow}>
         {filters.map((item) => (
           <Pill key={item} label={item} selected={filter === item} onPress={() => setFilter(item)} />
         ))}
       </View>
-      <Text style={styles.disclaimer}>
+      <AppText style={styles.disclaimer}>
         People, availability and match scores are demo data. Prices are estimates.
-      </Text>
+      </AppText>
       {visibleMatches.length ? (
         <View style={styles.list}>
-          {visibleMatches.map((ride) => (
+          {visibleMatches.map((ride, index) => (
             <RideCard
               key={ride.id}
               ride={ride}
+              index={index}
               onPress={() =>
                 router.push({ pathname: '/ride/[id]', params: { id: ride.id } })
               }
@@ -81,16 +86,16 @@ export default function MatchesScreen() {
       ) : (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}>
-            <Text style={styles.emptyIconText}>⌕</Text>
+            <Feather color={colors.blue} name="search" size={22} />
           </View>
-          <Text style={styles.emptyTitle}>No matches in this filter</Text>
-          <Text style={[textStyles.body, styles.emptyBody]}>
+          <AppText style={styles.emptyTitle}>No matches in this filter</AppText>
+          <AppText style={[textStyles.body, styles.emptyBody]}>
             Try another vehicle type or change your departure time. Women-only rides are shown only
             to women.
-          </Text>
-          <Pressable accessibilityRole="button" onPress={() => router.replace('/(tabs)')}>
-            <Text style={styles.changeSearch}>Change commute</Text>
-          </Pressable>
+          </AppText>
+          <MotionPressable accessibilityRole="button" onPress={() => router.replace('/(tabs)')}>
+            <AppText style={styles.changeSearch}>Change commute</AppText>
+          </MotionPressable>
         </View>
       )}
     </Screen>

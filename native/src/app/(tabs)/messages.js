@@ -1,6 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
 import { Button, Screen, StorageNotice, colors, textStyles } from '../../components/ui';
+import Text from '../../components/AppText';
 import { useApp } from '../../context/AppContext';
 import { router } from 'expo-router';
 
@@ -17,7 +19,7 @@ export default function MessagesScreen() {
       </View>
       <View style={styles.empty}>
         <View style={styles.messageIcon}>
-          <Text style={styles.messageGlyph}>···</Text>
+          <Feather color={colors.blue} name="message-circle" size={26} />
         </View>
         <Text style={styles.emptyTitle}>No conversations yet</Text>
         <Text style={[textStyles.body, styles.description]}>
@@ -41,7 +43,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 56,
   },
-  messageGlyph: { color: colors.blue, fontSize: 24, fontWeight: '800', marginTop: -8 },
   emptyTitle: { color: colors.ink, fontSize: 19, fontWeight: '800' },
   description: { maxWidth: 300, textAlign: 'center' },
 });

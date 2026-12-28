@@ -1,14 +1,14 @@
 import React from 'react';
-import { Text } from 'react-native';
 import { Tabs } from 'expo-router';
+import Feather from '@expo/vector-icons/Feather';
 import { colors } from '../../components/ui';
 
-const glyphs = {
-  index: '⌂',
-  rides: '↻',
-  offer: '+',
-  messages: '≋',
-  profile: '●',
+const icons = {
+  index: 'home',
+  rides: 'calendar',
+  offer: 'plus',
+  messages: 'message-circle',
+  profile: 'user',
 };
 
 export default function TabLayout() {
@@ -18,7 +18,11 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.blue,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginBottom: 4 },
+        tabBarLabelStyle: {
+          fontFamily: 'InterTight_600SemiBold',
+          fontSize: 11,
+          marginBottom: 4,
+        },
         tabBarStyle: {
           backgroundColor: colors.white,
           borderTopColor: colors.line,
@@ -26,9 +30,11 @@ export default function TabLayout() {
           paddingTop: 6,
         },
         tabBarIcon: ({ color }) => (
-          <Text style={{ color, fontSize: route.name === 'offer' ? 25 : 21, fontWeight: '700' }}>
-            {glyphs[route.name]}
-          </Text>
+          <Feather
+            color={color}
+            name={icons[route.name]}
+            size={route.name === 'offer' ? 23 : 21}
+          />
         ),
       })}
     >

@@ -1,12 +1,13 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { placesById } from '../data/rideData';
-import { colors } from './ui';
+import { colors, MotionPressable } from './ui';
+import Text from './AppText';
 
 export default function RoutePicker({ from, to, onPickFrom, onPickTo }) {
   return (
     <View style={styles.card}>
-      <Pressable
+      <MotionPressable
         accessibilityRole="button"
         accessibilityLabel={`Pickup, ${placesById[from]?.name || 'Choose a place'}`}
         onPress={onPickFrom}
@@ -18,9 +19,9 @@ export default function RoutePicker({ from, to, onPickFrom, onPickTo }) {
           <Text style={styles.placeName}>{placesById[from]?.name || 'Choose pickup'}</Text>
         </View>
         <Text style={styles.change}>Change</Text>
-      </Pressable>
+      </MotionPressable>
       <View style={styles.connector} />
-      <Pressable
+      <MotionPressable
         accessibilityRole="button"
         accessibilityLabel={`Drop, ${placesById[to]?.name || 'Choose a place'}`}
         onPress={onPickTo}
@@ -32,7 +33,7 @@ export default function RoutePicker({ from, to, onPickFrom, onPickTo }) {
           <Text style={styles.placeName}>{placesById[to]?.name || 'Choose destination'}</Text>
         </View>
         <Text style={styles.change}>Change</Text>
-      </Pressable>
+      </MotionPressable>
     </View>
   );
 }
